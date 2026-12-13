@@ -167,7 +167,7 @@ export const projectsData: readonly Project[] = [
   {
     title: "Tardeo.ai",
     description:
-      "A free daily agenda of evening plans in Málaga, Sevilla, Fuengirola and Marbella. A Node service reads what venues post, uses AI models, Claude today, to pull the events out, and publishes them to the site and Telegram channels",
+      "A daily agenda for four cities. From 28 November to 11 December 2026, Sonnet handled 4,752 analyses. The catalogue added 1,445 entries by first appearance in UTC. Estimated API spend was $27.10, excluding subscription use",
     tags: [
       "TypeScript",
       "Node.js",
@@ -184,7 +184,7 @@ export const projectsData: readonly Project[] = [
   {
     title: "Extraction evals",
     description:
-      "How I measure prompt changes on Tardeo's extraction pipeline: a hit rule frozen before scoring, misses and false alarms counted apart, a human review of every disagreement, and a held-out check where the gain did not replicate",
+      "Did not replicate. A prompt change cut false alarms from 8 to 5 on development data, then tied 1–1 on later data. I published the scoring rule and reviewed flagged October examples",
     tags: ["TypeScript", "LLM evaluation", "Vitest", "Anthropic Claude"],
     imageUrl: extractionEvals,
     url: "https://github.com/Nachox07/extraction-evals",

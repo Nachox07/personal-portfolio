@@ -9,129 +9,109 @@ import aiCost from "@/public/case-studies/tardeo/ai-cost-daily-30d.webp";
 export const meta = {
   title: "Tardeo.ai",
   summary:
-    "A free daily agenda of evening plans in Málaga, Sevilla, Fuengirola and Marbella. Behind it is an engine that reads what venues post publicly, uses a vision model to turn each post into dated plans, double-checks the result in code and publishes it every day. This is how it works, what broke, and how the numbers keep changing the product.",
+    "A daily guide to going out in Málaga, Sevilla, Fuengirola and Marbella. How do you turn a month of gigs on one poster into one listing per performance?",
   period: "October 2023 — present",
-  role: "Solo creator",
+  role: "Creator",
   status: "ready",
   stack: ["TypeScript", "Node.js", "Claude", "OpenAI (2023–24)", "OpenRouter (benchmarks)", "SQLite", "Astro", "Cloudflare", "Telegram Bot API"],
   card: {
     tagline: "An AI pipeline I built and run, behind a free daily agenda of plans in four cities.",
-    claim: "~500 plans published a week",
-    context: "from ~1,900 images a week read by a vision model, for under 5 cents of AI per plan",
-    facts: ["Code checks every date", "Model picked by benchmark", "Reviewed preview before weekend posts"],
+    claim: "1,445 new catalogue entries",
+    context: "First seen 28 Nov–11 Dec 2026 UTC. Sonnet handled 4,752 analyses over those two weeks.",
+    facts: ["Date checks in code", "Model comparisons", "Duplicate detection"],
     image: card,
   },
   links: [{ label: "tardeo.ai", href: "https://tardeo.ai/?s=garilleti" }],
   cover: { src: home, alt: "The tardeo.ai home page: what to do today in your city, with this week's plan counts for Málaga, Sevilla, Fuengirola and Marbella" },
 };
 
-## Why I built it
+## From a map to a daily agenda
 
-Most of the places I love, I found by accident. I cycle and walk around my city a lot, and that is how I stumble on the places and plans I end up going back to. Had I stayed at home, I would never have heard of them.
+Tardeo grew out of [Whisperland](/projects/whisperland), an app where people pinned events and places on a map. I wanted to find the evening's plans without following dozens of venues and piecing the programme together myself.
 
-The alternative is to follow every venue on social media and piece the week together yourself. It is too much noise, too many accounts, and far too much time spent planning something that should feel spontaneous. So I set out to automate it. I choose the venues and promoters worth following, an AI reads what they publish and keeps only the plans that matter, and code checks the result, so planning an evening takes minutes instead of an evening of scrolling.
-
-The cities are simply where I live and travel most, Málaga province and Sevilla. The week I wrote this, Tardeo listed 139 plans in Málaga, 66 in Sevilla, 53 in Fuengirola and 63 in Marbella.
-
-## From an app to a website
-
-Tardeo started life as [Whisperland](/projects/whisperland), a mobile app I built with a friend where people would pin interesting places and events to a map in real time. It taught us a hard lesson: only about one user in ten ever posted, and everyone else already shared their plans on the social apps they used every day. My friend kept testing from time to time, and it became a solo project.
-
-The engine underneath kept getting better, though. Its first commit landed in October 2023, and by late November it was reading text with `gpt-3.5-turbo`. In May 2024 it began reading the posters themselves, and in July 2024 Claude took over as the model that reads them. Once the engine could find plans on its own, an app that nobody posted to was mostly maintenance.
-
-So the format changed, twice. First to Telegram channels, with no app to install and no account to create. They grew, but slowly, and a chat turned out to be a poor place to browse plans: you want to filter, sort and compare. People do not want to install yet another app or register for anything either, and honestly neither do I. The answer was a free public website with no account at all. In March 2025 the app was retired and the product became Tardeo, rebuilt as a static site in Astro. The name came from the plans I was hunting for most often: *tardeo* is the word every Spaniard knows for an afternoon that slides into an evening out.
+The first version of the engine dates to October 2023. It read text with `gpt-3.5-turbo` that November, started reading posters in May 2024 and moved to Claude in July 2024. The agenda has a website built in Astro and city channels on Telegram. The week shown above had 139 listings in Málaga, 66 in Sevilla, 53 in Fuengirola and 63 in Marbella.
 
 ## How a post becomes a plan
 
 <Trace
-  caption="One post, from arrival to publication."
+  caption="An example path through the engine. Bar lengths are illustrative."
   spans={[
-    { name: "seen check", detail: "Skip anything already analysed", start: 0, width: 6, kind: "code" },
-    { name: "read the post", detail: "A vision model reads the poster, extra images and text", start: 6, width: 34, kind: "model" },
-    { name: "check the dates", detail: "Expired, too far ahead or undated: dropped", start: 40, width: 8, kind: "code" },
-    { name: "split roundups", detail: "One poster with many dates becomes one plan per act", start: 48, width: 18, kind: "model" },
-    { name: "merge duplicates", detail: "Rules first, a small model for same-night pairs", start: 66, width: 12, kind: "code" },
-    { name: "owner review", detail: "Edit any plan; weekend posts need a reviewed preview", start: 78, width: 10, kind: "person" },
-    { name: "publish", detail: "Static site build and one Telegram channel per city", start: 88, width: 12, kind: "code" },
+    { name: "seen check", detail: "Look for a previous analysis", start: 0, width: 6, kind: "code" },
+    { name: "read the post", detail: "Read the poster, extra images and text", start: 6, width: 34, kind: "model" },
+    { name: "check the dates", detail: "Check expiry and relative dates", start: 40, width: 8, kind: "code" },
+    { name: "split roundups", detail: "Look for separately dated acts", start: 48, width: 18, kind: "model" },
+    { name: "merge duplicates", detail: "Apply rules and flag possible matches", start: 66, width: 12, kind: "code" },
+    { name: "optional review", detail: "Edit a listing in the dashboard", start: 78, width: 10, kind: "person" },
+    { name: "publish", detail: "Prepare the site feed and city posts", start: 88, width: 12, kind: "code" },
   ]}
 />
 
-The rule I keep coming back to is simple: the model does the reading, and code does everything that has to be right every time.
+In April 2026 I moved from parsing prose to asking for fields through a tool. The schema describes the place, dates, printed time, category and summary. With Sonnet 5.5 the model chooses whether to call that tool.
 
-The model, Claude today, looks at the poster, any extra images and the text that came with it, and answers through a forced tool call with a fixed schema: category, whether it suits children, start and end dates, the printed time, whether the date was explicit, relative or missing, the place, and a summary in Spanish and English. For a long time the engine parsed JSON out of the model's prose instead, which meant a sanitiser, retries, and the occasional answer that thought out loud halfway through. Switching to structured tool output in April 2026 did away with all of that.
+Dates still need checks. If a post says “this Saturday”, a date more than six days away is suspect. The code also checks expiry and limits inferred end dates. Some undated deals have exceptions. For the Thursday weekend post, the scheduler checks how recent the preview is. A fresh preview alone can't tell me whether a person read it.
 
-Dates are where a model can be confidently wrong, so code checks them afterwards. It drops events that have already happened, a "this Saturday" that lands more than six days after the post, and future posts with no date at all. It clamps end dates the poster never printed, and reads every time as Madrid wall time.
+Three listed acts can trigger a second call to split a programme. A November test found 78 of 93 expected acts across three runs. That gap matters to someone looking for the opening act.
 
-Some posters list a whole month of acts. When a poster has three or more dated events, a second call splits it into one plan per act. Duplicates across venues and promoters are merged by rules first, rules I measured on 1,865 labelled pairs with a second labeller before trusting them, and only the genuinely doubtful same-night pairs go to a small model, whose verdict is cached.
+## What the scanner costs
 
-A person stays in the loop. I can edit any plan from a private dashboard and the change reaches every channel, and the weekend posts refuse to go out without a fresh reviewed preview. At the end, the engine writes a single feed and a deploy hook rebuilds the site. If that feed ever fails to load, the site builds empty pages rather than breaking.
+Across 14 scans from 28 November to 11 December 2026, Sonnet handled **4,752 analysis records** from 135 source accounts. There were 4,651 distinct primary image hashes. Extra slides aren't part of that count. The catalogue added **1,445 IDs** by first appearance in UTC. An ID can represent a repeat listing and doesn't prove delivery.
 
-## Picking the model, and paying for it
-
-Tardeo is not tied to one vendor. It started on OpenAI models and moved to Claude in July 2024, and the model behind it has changed seven times since the first version. These days every candidate goes through the same benchmark harness, which can run any model through OpenRouter with the exact production prompt and output schema, so a comparison tests the real thing. The most recent switch, in October 2026, was settled that way rather than by gut feeling. On 38 real posters, Claude Sonnet 5.5 at medium effort dated all 40 events correctly for about $7.73 per thousand images, while Haiku was twenty times cheaper and got roughly one post in seven wrong. In a separate run of 150 images across ten models from several vendors, Sonnet 5.5 was the only one that missed no events at all. The switching rule is written down now: a new model may not miss more events than the current one, and accuracy wins every tie. Cheap models still have a place, but they have to earn it: when Haiku broke a rule in its own prompt on some gating calls, those calls went back to Sonnet.
-
-That first benchmark had a flaw I only saw later: many of its labels were the production model's own answers, so a mistake every model shared could never show up. The current one uses an answer key from a stronger model, with every disagreement reviewed by me, and a scoring rule fixed before any results. In October, on 331 held-out images, the production setup got 98.2–98.5% right, and the noise between runs was about three images, so a change of one or two is not a result. That set has since become too easy to tell close models apart, so a harder one is replacing it.
-
-Small inputs matter too. In an A/B test on 489 posts, with two arms that differed only in whether the venue's own text went along with the image, the arm with the text got 45 more decisions right and 72 more posts fully right, for about a third more cost per post. It shipped. How a prompt change gets judged is a story of its own, told in [Extraction evals](/projects/extraction-evals).
-
-Reading every plan with a vision model costs about €2–3 a day; the first nine days of November 2026 came to €20.23. Over the two weeks from 27 October to 9 November it read 3,884 images and published 1,018 new plans, under 5 cents of AI per plan. Every analysis logs a hash of the prompt, the model and the tokens it used, so any change in cost or quality can be traced to a prompt version. That log is why every run now prints its cost: output tokens turned out to be more than a third of the bill. It also showed that 252 of 253 gaps between calls were under five minutes, which made prompt caching an easy win.
+The usage log estimates $27.10 in API charges for those dates, about 1.88 US cents per new ID. From 8 December, some work also used a subscription. That usage would cost another $17.11 at list prices. I keep it separate because the subscription bill doesn't itemise each call.
 
 <Figure
   src={aiCost}
-  alt="Dashboard chart: AI spend per day over 30 days, with tall bars from 13 to 16 October marked as test runs and about 2 to 3 euros a day afterwards"
-  caption="AI spend per day, about 10 October to 9 November 2026. The tall bars in mid-October are test runs billed to the same account."
+  alt="Earlier daily AI costs in euros, with taller bars for October tests"
+  caption="An earlier snapshot. The dashboard shows €20.23 for 1–9 November, including €2.35 estimated."
 />
 
-## Things that broke
+## Which inputs earn their cost?
 
-The most humbling bug was in scheduling. A string comparison between a space and a "T" in two date formats meant every post scheduled for today went out on the very first tick of the day, and a lead time that crossed a daylight-saving switch quietly landed on the wrong day. Five adversarial code reviews, run in parallel, found both.
+On 8 October, I tested 38 images twice at medium effort. Sonnet 5.5 got 72 of 76 event decisions right and passed all 40 date checks across the two runs. Haiku made 11 errors in 76 decisions. At $0.42 per 1,000 images against Sonnet's $7.73, Haiku cost about one eighteenth as much.
 
-Others were about failing safely. During one API outage, a whole day of posts was marked as seen before their analysis had actually succeeded, so they were never looked at again. An unavailable model is now its own error, and nothing is marked as seen unless the analysis ran. A filter failed open when its model answer came back wrapped in a code fence: the parse broke and every candidate sailed through. It now fails closed.
+A November comparison paired 4,978 inputs from 11–25 November. The models agreed on 4,614 and differed on 364. To switch, I wanted the one-sided 95% upper limit on extra misses or wrong nights to stay within 1.5 per 100 true events, separately for Stories and posts. Disagreements alone can't establish that. I kept Sonnet.
 
-Some bugs were plain data plumbing. A field from the geocoder once overwrote the event category on every geocoded post, which quietly broke the rules for big events, timing and the monthly agenda.
+Another way to spend the same budget is to give the model better information. On 28 October I compared the same 489 cover images with and without captions, running each version twice.
 
-The strangest was the football bug. Spanish internet providers block some Cloudflare addresses during league matches, which stopped the site's feed from uploading on match days. The engine now retries hourly through a fallback route.
+| Input | List cost per 1,000 posts | Event decision | Whole post |
+|---|---|---|---|
+| Cover | $9.12 | Baseline | Baseline |
+| Cover and caption | $12.08 | +9.2 points | +14.7 points |
 
-## Let the numbers decide
+With captions, whole-post agreement rose **14.7 percentage points at 32% higher list cost**. The 95% paired bootstrap intervals were 5.1–13.3 points for event decisions and 9.9–19.5 for whole posts. Claude labelled 173 posts where answers differed and could see the candidates. Agreements went unlabelled, and 345 posts lacked a publication time. I kept captions. In [Extraction evals](/projects/extraction-evals), a change to the prompt itself proved much harder to justify.
 
-For a long time, my view into Tardeo was a private Telegram bot. It pinged me whenever the engine ran a scan and whenever something needed my attention. That worked while there was little to watch, but as the product grew, a stream of messages became hard to control and even harder to understand. So in October 2026 I built my own dashboard: today's plans, the engine's health and AI spend, what is scheduled to go out, and the product analytics, all in one private place.
+## One performance, one listing
 
-Engineering choices get benchmarks, so product choices get the same treatment. Every new block on the site ships with counts of how often it is seen and tapped, plus a keep-or-remove rule written before launch, and a private dashboard reminds me to review each one on its date. Those counts come from Tardeo's own anonymous analytics rather than a third-party tracker, built so that measuring the product does not mean collecting customer data.
+Getting the number of listings right means avoiding two opposite mistakes.
 
-These are before-and-after tests rather than traffic splits. The site keeps no visitor identifier, so there is nothing to split visitors on, and keeping it that way is part of the point. Instead, each change ships against a baseline and a threshold. "More plans nearby" on plan pages started from 8 opens in 760 views, and it has to reach 2.6% by 26 November or it goes back.
+- **Missing a session.** A November check covered 22 rows for 20 events. All seven missing sessions came from reconstructions of events spanning multiple dates. Four rows from a trial that logged proposed changes passed, but twelve times remained unknown. The combined check failed my zero-missing requirement. Four rows can't establish a clean week.
+- **Listing a performance twice.** I used 1,865 labelled pairs to study duplicates. In a separate November run, standardising place names made 79 of 198 previously separated pairs comparable. Six reached the model and three yielded correct merges. I found no new wrong merges in that run. The two evaluation groups shared listings, so I treat that improvement as a lead to test on new data.
 
-The loop is built to be fast, so testing an idea costs little. Every change is a small pull request that I review, checked locally by Playwright: pixel-exact screenshots on phone and desktop in both themes, link and journey tests in two browser engines, and contrast checks. Every merge is a deploy. Since July, 242 pull requests have gone live, with a median of half an hour from opening one to merging it.
+## What made it onto the page?
 
-The rules do get used. "Near me" was switched on 7 times in about 3,700 agenda views over 28 days, 0.2%, so I removed it. A "today" summary block got no taps on its links in eleven days. A Telegram join row on plan pages was seen 298 times in a week and tapped zero times, against a rule that asked for at least 15 taps and 5 joins. Both are gone too. Even the dashboard is held to it: on 9 November, seven of its own cards were retired because nobody acted on them.
+A December review compared 40 future listings with their sources, ten per city. Of 714 future listings, 648 had sources the reviewer could check. The sample had no wrong titles or venues in 40 checks each, no wrong dates in 39 and no wrong start times in 30. Even with zero errors, the upper 95% limits were 8.8% for titles and venues, 9.0% for dates and 11.4% for times.
 
-The numbers also need checking themselves. At one point visits doubled while useful taps stayed flat, and on one day 47 of 156 networks turned out to behave like crawlers. Data-centre traffic is now counted separately, so the growth numbers are much closer to real people.
+One of four checked prices was wrong. The 95% interval runs from 4.6% to 69.9%, too wide for a useful estimate. All ten checked direct links were correct. Missing information needs a separate count. One of 31 expected start times and two of 12 links were absent. The review also found three omitted performances.
+
+## What people tapped
+
+In October 2026 I brought scanner health, costs, upcoming posts and product counts together in a dashboard. A feature can be easy to build and still take up space that visitors rarely use. Over 28 days, people switched on “Near me” seven times in roughly 3,700 agenda views. That's about 0.2%.
 
 <Figure
   src={funnel}
-  alt="Dashboard funnel: 10,413 plan cards seen, 2,174 plan pages viewed and 273 ticket taps, with a table per city"
-  caption="The live funnel, 23 October to 8 November 2026: cards seen, then plan pages, then taps through to tickets, per city."
+  alt="Dashboard funnel showing 10,413 card views, 2,174 plan page views and 273 ticket taps by city"
+  caption="23 October to 8 November 2026. Each column counts actions separately. A ticket tap doesn't tell me whether someone bought a ticket."
 />
-
-## Following people to the web
-
-Telegram was the first channel, and the numbers are what moved the product away from it. Search and AI assistants sent far more people to the website than the channels ever did. The site drew more than 2,000 visits in under a month, and people use it to get to their tickets: between 23 October and 8 November there were 273 taps through to ticket pages.
 
 <Figure
   src={webDaily}
-  alt="Dashboard chart: daily page views and visits on tardeo.ai from 17 October to 8 November 2026, rising from about 100 to about 300 page views a day"
-  caption="Page views (bars), visits (line) and the 7-day mean, 17 October to 8 November 2026."
+  alt="Daily page views and visits on tardeo.ai, with page views rising from roughly 100 to 300 a day"
+  caption="Page views, visits and the seven-day mean, 17 October to 8 November 2026."
 />
 
-So the effort goes where people actually arrive. The agenda pages carry structured event data for search, every page exists in Spanish and English, and the Telegram channels keep running on autopilot until a review in December. Social posts follow fixed weekly formats that run on their own, and they taught the same lesson: they send few people to the site compared with search and AI assistants. I also closed a community group across the cities after its polls drew almost no votes, and dropped an idea for thin SEO pages in favour of agenda pages with real event data. The site refuses to invent ticket or performer details it does not have.
+For the weekly email, the scheduler targets Thursday at 10:00 Madrid time. The review rule asks for three sends and at least 30 emails, with at least 10% leading to a visit and at most 3% unsubscribes. The sign-up box has a separate target of three confirmations per 1,000 eligible views. These are targets. I haven't established delivery or retention rates here.
 
-## A weekly email instead of a channel
+## Verified vs not verified
 
-The newest piece, just launched, is a weekly email that is set to become the main way to follow Tardeo. You pick one or more cities and confirm by email, and nothing is stored until you click that link. Every Thursday at 10:00 you get the coming weekend's plans for your cities, in your language, ranked by how much people used each venue's plans over the last 28 days. Leaving takes one click.
+**Verified.** A model-assisted review on 12 December 2026 checked the scanner counts against server logs, the decision rules against code and the dashboard totals against screenshots. I kept Sonnet and captions based on the comparisons above.
 
-The sign-up box went live on 3 November and the first email goes out on 12 November, so it is far too early for results. The rules for judging it were written first, as usual. The box stays if it brings at least 3 confirmed sign-ups per 1,000 plan views, and goes if it brings fewer than one, or if taps on tickets and on contacting venues drop by more than 10%. The email gets three sends: it stays if at least 10% of emails lead to a visit and no more than 3% of readers unsubscribe.
-
-## How I build it
-
-I wrote the engine by hand until the end of 2025. Since then I have leaned on coding agents, especially for the front end and design, and for producing short promo videos that announce new features. The engine runs on a small machine I already owned and use for other side projects, which keeps the bill down and keeps things under my control.
-
-The engine follows the same loop as the site. Every change is now a pull request I review, and the full suite of about 5,700 tests, the type check and the build all pass before anything ships. Each deploy is checked against the build it was meant to ship. Riskier behaviour sits behind a flag with three modes: off, shadow and on. In shadow, the engine counts what it would have done and changes nothing. The filter for posts with no event date ran that way from late October: it would have dropped 15 posts, review turned up one case that needed special handling, and the filter was switched on on 8 November. When something does break, the loop is short: on 9 November a duplicate alert was reported, fixed, reviewed and live in under two hours.
+**Not verified.** I couldn't reproduce the weighted labels needed to estimate the November model switch risk. The listing sample measures facts on selected cards and excludes events the scanner never found. The dashboard counts can't link individual visits to purchases or establish that a site change caused traffic growth.
