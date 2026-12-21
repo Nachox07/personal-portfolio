@@ -10,7 +10,7 @@ export default function Footer() {
 				name="Contact"
 				id="contact"
 				labelledBy="contact-title"
-				className="mx-auto max-w-5xl scroll-mt-20 px-4 py-16 sm:px-8 sm:py-20"
+				className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-8 sm:py-20"
 			>
 				<p className="font-mono text-xs text-accent" aria-hidden>
 					04
@@ -49,7 +49,7 @@ export default function Footer() {
 				</div>
 			</InViewSection>
 			<div className="border-t border-line">
-				<div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 font-mono text-xs text-faint sm:flex-row sm:justify-between sm:px-8">
+				<div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 font-mono text-xs text-faint sm:flex-row sm:justify-between sm:px-8">
 					<small className="text-xs">
 						&copy; {new Date().getFullYear()} Nacho González-Garilleti. All rights
 						reserved.

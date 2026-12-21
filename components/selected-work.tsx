@@ -2,8 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import InViewSection from "./in-view-section";
 import { getCaseStudy } from "@/lib/case-studies";
-import agenda from "@/public/case-studies/tardeo/card.webp";
-import poster from "@/public/case-studies/extraction-evals/s06.webp";
+import EventDemo from "./event-demo";
 import evals from "@/public/case-studies/extraction-evals/hero.webp";
 import map from "@/public/case-studies/whisperland/map.webp";
 
@@ -29,15 +28,15 @@ export default function SelectedWork() {
 
 	return (
 		<InViewSection name="Work" id="work" labelledBy="work-title" className="scroll-mt-20 pb-20 sm:pb-28">
-			<h2 id="work-title" className="mono-label flex items-center gap-4 text-ink after:h-px after:flex-1 after:bg-line">
+			<h2 id="work-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
 				Selected work
 			</h2>
 
 			{tardeo && (
-				<article className="mt-4 grid overflow-hidden border border-line bg-surface lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+				<article className="feature">
 					<div className="flex flex-col items-start justify-center p-5 sm:p-8 lg:py-10">
-						<p className="mono-label normal-case tracking-normal text-accent">{tardeo.meta.title}</p>
-						<h3 className="portfolio-story-title mt-3 text-[clamp(2rem,4.7vw,3.8rem)] leading-[0.98]">
+						<p className="font-semibold text-accent">{tardeo.meta.title}</p>
+						<h3 className="portfolio-story-title mt-3 text-[clamp(2rem,4vw,3.4rem)] leading-[1.03]">
 							From a poster<br className="hidden lg:block" /> to a plan.
 						</h3>
 						<p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted sm:mt-4 sm:text-base">
@@ -48,27 +47,7 @@ export default function SelectedWork() {
 						</Link>
 					</div>
 
-					<figure className="portfolio-feature-media grid grid-cols-[minmax(0,4fr)_auto_minmax(0,7fr)] items-center gap-2 border-t border-line p-4 sm:gap-4 sm:p-7 lg:border-l lg:border-t-0">
-						<div className="grid gap-2">
-							<Image
-								src={poster}
-								alt="Example poster for an evening of boleros"
-								sizes="(min-width: 640px) 160px, 110px"
-								className="h-auto w-full rounded-sm shadow-md"
-							/>
-							<span className="font-mono text-[0.625rem] text-muted">Sample poster</span>
-						</div>
-						<span aria-hidden className="self-center text-sm text-accent sm:text-lg">→</span>
-						<div className="grid gap-2">
-							<Image
-								src={agenda}
-								alt="Tardeo home page showing the daily agenda’s city picker"
-								sizes="(min-width: 640px) 300px, 200px"
-								className="h-auto w-full rounded-sm shadow-md"
-							/>
-							<span className="font-mono text-[0.625rem] text-muted">Tardeo agenda</span>
-						</div>
-					</figure>
+					<EventDemo />
 				</article>
 			)}
 

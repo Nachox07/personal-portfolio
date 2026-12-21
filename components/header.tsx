@@ -39,7 +39,7 @@ export default function Header() {
 		<header className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md">
 			<nav
 				aria-label="Main"
-				className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-8"
+				className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8"
 			>
 				<Link
 					href="/#home"
@@ -108,7 +108,7 @@ export default function Header() {
 				hidden={!menuOpen}
 				className="menu-panel border-t border-line bg-bg/95 backdrop-blur-md sm:hidden"
 			>
-				<ul className="mx-auto max-w-5xl px-4 py-2">
+				<ul className="mx-auto max-w-6xl px-4 py-2">
 					{sections.map((link, i) => (
 						<li key={link.hash} style={{ "--i": i } as React.CSSProperties} className="menu-item">
 							<Link
