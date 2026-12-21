@@ -14,6 +14,8 @@ What was decided for the site, why, and where. Add a bullet in the same PR that 
 
 ## Design
 
+- **The homepage leads with the work and connects Tardeo, Whisperland and Extraction evals.** The short intro gets visitors to the first case study sooner. The poster and agenda show what Tardeo does, then two links show where the project came from and how its prompts were tested. The homepage uses a warm default palette and serif story titles, while the experience timeline keeps its existing typography.
+
 - **Run-trace look: mono labels, spans and a timeline for experience.** Picked by the owner from three directions reviewed with Codex and Grok. (2026-11-05, #14)
 - **Screenshot tests guard the home page at phone and desktop width, light and dark.** Baselines are macOS renders. (2026-11-05, #15)
 - **Colour themes change background and accent together, with a shuffle button.** Owner request: the colour button should change the background too. (2026-11-05, #16)

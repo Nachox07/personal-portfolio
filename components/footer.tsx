@@ -30,15 +30,22 @@ export default function Footer() {
 						{contact.email}
 					</a>
 					<CopyEmail email={contact.email} />
-					<a
-						href={contact.linkedin}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="text-muted hover:text-ink"
-					>
-						LinkedIn <span aria-hidden>↗</span>
-						<span className="sr-only">(opens in a new tab)</span>
-					</a>
+					{[
+						{ label: "LinkedIn", href: contact.linkedin },
+						{ label: "GitHub", href: "https://github.com/Nachox07/" },
+						{ label: "X", href: "https://twitter.com/nachox07" },
+					].map(({ label, href }) => (
+						<a
+							key={label}
+							href={href}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="text-muted hover:text-ink"
+						>
+							{label} <span aria-hidden>↗</span>
+							<span className="sr-only"> (opens in a new tab)</span>
+						</a>
+					))}
 				</div>
 			</InViewSection>
 			<div className="border-t border-line">

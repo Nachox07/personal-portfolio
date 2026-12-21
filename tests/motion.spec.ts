@@ -23,7 +23,7 @@ test.describe("without JavaScript", () => {
 	test.use({ javaScriptEnabled: false });
 	test("everything is visible", async ({ page }) => {
 		await page.goto("/");
-		for (const sel of ["#work li[data-reveal]", "#experience li[data-reveal]", "#projects li[data-reveal]"]) {
+		for (const sel of ["#work article", "#experience li[data-reveal]", "#projects li[data-reveal]"]) {
 			expect(await page.evaluate(opacity(sel), sel)).toBe("1");
 		}
 	});
