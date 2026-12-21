@@ -90,18 +90,14 @@ test("portrait zooms slightly on hover", async ({ page, viewport }) => {
 		.toBeCloseTo(1.06, 2);
 });
 
-test("a grid cell follows the pointer in the hero", async ({ page, viewport }) => {
-	test.skip(!isDesktop(viewport?.width), "pointer effect is desktop only");
+test("the homepage leads readers from the intro into the Tardeo case study", async ({ page }) => {
 	await page.goto("/");
-	const cell = page.locator(".grid-cell");
-	// The pointer handler only exists after hydration, so keep moving until it reacts.
-	await expect(async () => {
-		await page.mouse.move(300, 300);
-		await page.mouse.move(310, 305);
-		expect(await cell.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-	}).toPass({ timeout: 15_000 });
-	const x = await cell.evaluate((el) => el.style.getPropertyValue("--x"));
-	expect(Number.parseInt(x) % 22).toBe(0);
+	await page.getByRole("link", { name: "See my work" }).click();
+	await expect(page).toHaveURL(/#work$/);
+	await expect(page.getByRole("heading", { name: "Selected work" })).toBeInViewport();
+	await page.getByRole("link", { name: "Read the Tardeo case study" }).click();
+	await expect(page).toHaveURL(/\/projects\/tardeo$/);
+	await expect(page.getByRole("heading", { name: "Tardeo.ai", exact: true })).toBeVisible();
 });
 
 test("on phones the menu opens, jumps to a section and closes", async ({ page, viewport }) => {
@@ -123,4 +119,25 @@ test("on phones Esc closes the menu and returns focus to its button", async ({ p
 	await page.keyboard.press("Escape");
 	await expect(page.locator("#section-menu")).toBeHidden();
 	await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+});
+
+test("the event example switches between the poster and its listing", async ({ page }) => {
+	await page.goto("/");
+	const demo = page.getByRole("group", { name: "Example event" });
+	await demo.getByRole("button", { name: "Poster" }).click();
+	await expect(page.getByRole("img", { name: /Sample poster/ })).toBeVisible();
+	await demo.getByRole("button", { name: "Listing" }).click();
+	await expect(page.getByText("con Act Y")).toBeVisible();
+});
+
+test("the knot rotates with the keyboard and resets with Home", async ({ page }) => {
+	await page.goto("/");
+	const knot = page.locator("canvas");
+	await expect.poll(() => knot.evaluate((canvas: HTMLCanvasElement) => canvas.width === canvas.height)).toBe(true);
+	const pixels = () => knot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().slice(-2048));
+	const initial = await pixels();
+	await knot.press("ArrowRight");
+	await expect.poll(pixels).not.toBe(initial);
+	await knot.press("Home");
+	await expect.poll(pixels).toBe(initial);
 });

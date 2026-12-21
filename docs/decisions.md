@@ -14,6 +14,8 @@ What was decided for the site, why, and where. Add a bullet in the same PR that 
 
 ## Design
 
+- **The homepage pairs a rotatable trefoil with a poster-to-listing example.** The knot responds to touch, pointer and keyboard input. The Tardeo example uses the sample bolero poster and an illustrated listing so visitors can compare both views. The shorter intro brings the work forward, with links to Whisperland and Extraction evals below Tardeo.
+
 - **Run-trace look: mono labels, spans and a timeline for experience.** Picked by the owner from three directions reviewed with Codex and Grok. (2026-11-05, #14)
 - **Screenshot tests guard the home page at phone and desktop width, light and dark.** Baselines are macOS renders. (2026-11-05, #15)
 - **Colour themes change background and accent together, with a shuffle button.** Owner request: the colour button should change the background too. (2026-11-05, #16)
