@@ -68,16 +68,6 @@ body {
   }
 }
 
-/* A quiet dot grid behind the hero, like a trace viewer's canvas. */
-.trace-grid {
-  background-image: radial-gradient(
-    rgb(var(--line)) 1px,
-    transparent 1px
-  );
-  background-size: 22px 22px;
-  mask-image: linear-gradient(to bottom, black 40%, transparent);
-}
-
 @keyframes pulse-dot {
   0%,
   100% {
@@ -99,56 +89,8 @@ body {
   }
 }
 
-/* One cell of the hero grid follows the pointer (desktop only). */
-.grid-cell {
-  transform: translate3d(var(--x, -100px), var(--y, -100px), 0);
-  transition: opacity 0.2s;
-}
-
 .live-dot {
   animation: pulse-dot 2.4s ease-in-out infinite;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-.rise {
-  animation: rise 0.5s ease-out both;
-}
-
-/* Case-study cards: a small lift on hover, a visible ring on keyboard focus. */
-.work-card {
-  transition:
-    transform 180ms cubic-bezier(0.2, 0, 0, 1),
-    border-color 180ms ease,
-    box-shadow 180ms ease;
-}
-.work-cover {
-  transition: transform 400ms cubic-bezier(0.2, 0, 0, 1);
-}
-.work-arrow {
-  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
-}
-.work-card:has(a:focus-visible) {
-  outline: 2px solid rgb(var(--accent));
-  outline-offset: 3px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .work-card:hover {
-    transform: translateY(-3px);
-    border-color: rgb(var(--accent) / 0.6);
-    box-shadow: 0 12px 32px -18px rgb(var(--accent) / 0.45);
-  }
-  .work-card:hover .work-cover {
-    transform: scale(1.02);
-  }
-  .work-card:hover .work-arrow {
-    transform: translateX(3px);
-  }
 }
 
 /* Blocks fade and lift in once as they scroll into view (see reveal-observer.tsx).
@@ -171,13 +113,6 @@ body {
   .js-reveal [data-reveal="rule"]:not(.is-in) {
     opacity: 1;
     transform: scaleX(0);
-  }
-  /* Card covers settle from a slight zoom as the card arrives. */
-  .js-reveal [data-reveal].is-in .work-cover {
-    transition: transform 900ms cubic-bezier(0.2, 0, 0, 1);
-  }
-  .js-reveal [data-reveal]:not(.is-in) .work-cover {
-    transform: scale(1.06);
   }
 }
 
@@ -227,7 +162,6 @@ body {
     scroll-behavior: auto !important;
   }
   .live-dot,
-  .rise,
   .menu-item {
     animation: none !important;
   }
@@ -237,17 +171,70 @@ body {
   body {
     transition: none;
   }
-  .work-card,
-  .work-cover,
-  .work-arrow {
-    transition: none;
-    transform: none !important;
-  }
   .portrait img {
     transition: none;
     transform: none !important;
   }
-  .grid-cell {
-    display: none;
+}
+
+/* Warm paper and rust on the homepage's default palette. The other palettes
+   still use the same site-wide colour tokens. */
+html:not(.dark, [data-accent]):has(.portfolio-page) {
+  --bg: 249 246 239;
+  --surface: 255 252 245;
+  --ink: 32 28 24;
+  --muted: 75 66 57;
+  --faint: 104 90 76;
+  --line: 224 214 199;
+  --accent: 153 65 38;
+  --bar: 203 186 166;
+}
+
+html.dark:not([data-accent]):has(.portfolio-page) {
+  --bg: 23 20 17;
+  --surface: 33 28 23;
+  --ink: 247 238 223;
+  --muted: 211 195 175;
+  --faint: 175 155 133;
+  --line: 65 52 41;
+  --accent: 246 163 127;
+  --bar: 96 76 58;
+}
+
+.portfolio-name {
+  font-size: clamp(1.7rem, 8vw, 2.75rem);
+  letter-spacing: -0.065em;
+  line-height: 0.99;
+}
+
+@media (min-width: 640px) {
+  .portfolio-name {
+    font-size: clamp(2.8rem, 6.9vw, 5rem);
   }
+}
+
+.portfolio-story-title {
+  font-family: Georgia, ui-serif, serif;
+  letter-spacing: -0.045em;
+}
+
+.portfolio-feature-media {
+  background: color-mix(in srgb, rgb(var(--bg)) 90%, rgb(var(--accent)));
+}
+
+.portfolio-story-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgb(var(--accent));
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.portfolio-story-link:hover {
+  color: rgb(var(--ink));
 }

@@ -21,7 +21,7 @@ export default function AccentSwitch() {
 		try {
 			localStorage.setItem(ACCENT_KEY, next);
 		} catch {}
-		setAnnounce(`Colour theme: ${next}`);
+		setAnnounce(`Colour theme: ${next === "teal" ? "default" : next}`);
 	};
 
 	return (

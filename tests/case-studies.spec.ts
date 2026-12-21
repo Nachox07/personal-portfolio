@@ -29,7 +29,7 @@ for (const slug of slugs) {
 
 test("a project row opens its case study", async ({ page }) => {
 	await page.goto("/");
-	await page.getByRole("link", { name: "Extraction evals", exact: true }).click();
+	await page.getByRole("link", { name: "What didn’t replicate", exact: true }).click();
 	await expect(page).toHaveURL(/\/projects\/extraction-evals$/);
 	await expect(page.getByRole("heading", { level: 1, name: "Extraction evals" })).toBeVisible();
 });
@@ -73,9 +73,9 @@ test("a single figure opens without arrows", async ({ page }) => {
 
 test("opening a case study from the home page starts at the top", async ({ page }) => {
 	await page.goto("/");
-	const card = page.getByRole("link", { name: "Tardeo.ai", exact: true }).first();
-	await card.scrollIntoViewIfNeeded();
-	await card.click();
+	const link = page.getByRole("link", { name: "Read the Tardeo case study" });
+	await link.scrollIntoViewIfNeeded();
+	await link.click();
 	await expect(page).toHaveURL(/\/projects\/tardeo$/);
 	await expect(page.getByRole("link", { name: /All work/ })).toBeInViewport();
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
